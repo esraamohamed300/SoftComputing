@@ -3,7 +3,6 @@
 #include "CVRPCodec.h"
 #include "CVRPFeasibility.h"
 #include "GAEngine.h"
-
 #include <cmath>
 #include <iostream>
 #include <string>

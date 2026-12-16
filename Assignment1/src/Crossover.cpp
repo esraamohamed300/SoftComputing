@@ -11,8 +11,10 @@
 
 using namespace std;
 
-static vector<int> pickCutPoints(int k, int maxVal, mt19937& rng) {
-    if (k == 0 || maxVal == 0) {
+static vector<int> pickCutPoints(int k, int maxVal, mt19937 &rng)
+{
+    if (k == 0 || maxVal == 0)
+    {
         return {};
     }
 
@@ -20,7 +22,8 @@ static vector<int> pickCutPoints(int k, int maxVal, mt19937& rng) {
     unordered_set<int> uniqueCuts;
     uniform_int_distribution<int> dist(1, maxVal);
 
-    while (uniqueCuts.size() < actualK) {
+    while (uniqueCuts.size() < actualK)
+    {
         uniqueCuts.insert(dist(rng));
     }
 
@@ -30,13 +33,17 @@ static vector<int> pickCutPoints(int k, int maxVal, mt19937& rng) {
 }
 
 template <typename T>
-static void swapAlternatingSegments(vector<T>& g1, vector<T>& g2, const vector<int>& cuts) {
+static void swapAlternatingSegments(vector<T> &g1, vector<T> &g2, const vector<int> &cuts)
+{
     bool doSwap = false;
     int start = 0;
 
-    for (int cut : cuts) {
-        if (doSwap) {
-            for (int i = start; i < cut; ++i) {
+    for (int cut : cuts)
+    {
+        if (doSwap)
+        {
+            for (int i = start; i < cut; ++i)
+            {
                 swap(g1[i], g2[i]);
             }
         }
@@ -44,17 +51,20 @@ static void swapAlternatingSegments(vector<T>& g1, vector<T>& g2, const vector<i
         start = cut;
     }
 
-    if (doSwap) {
-        for (int i = start; i < g1.size(); ++i) {
+    if (doSwap)
+    {
+        for (int i = start; i < g1.size(); ++i)
+        {
             swap(g1[i], g2[i]);
         }
     }
 }
 
-static IntegerChromosome buildOXChild(const IntegerChromosome& parentFrom,
-                                      const IntegerChromosome& parentOther,
+static IntegerChromosome buildOXChild(const IntegerChromosome &parentFrom,
+                                      const IntegerChromosome &parentOther,
                                       int cut1,
-                                      int cut2) {
+                                      int cut2)
+{
     int n = parentFrom.size();
     int lower = parentFrom.lowerBound();
     int upper = parentFrom.upperBound();
@@ -62,7 +72,8 @@ static IntegerChromosome buildOXChild(const IntegerChromosome& parentFrom,
     vector<int> childGenes(n);
     vector<bool> inChild(upper - lower + 1, false);
 
-    for (int i = cut1; i <= cut2; ++i) {
+    for (int i = cut1; i <= cut2; ++i)
+    {
         int gene = parentFrom[i];
         childGenes[i] = gene;
         inChild[gene - lower] = true;
@@ -71,11 +82,13 @@ static IntegerChromosome buildOXChild(const IntegerChromosome& parentFrom,
     int writeIdx = (cut2 + 1) % n;
     int readIdx = (cut2 + 1) % n;
 
-    for (int count = 0; count < n; ++count) {
+    for (int count = 0; count < n; ++count)
+    {
         int candidate = parentOther[readIdx];
         readIdx = (readIdx + 1) % n;
 
-        if (!inChild[candidate - lower]) {
+        if (!inChild[candidate - lower])
+        {
             childGenes[writeIdx] = candidate;
             inChild[candidate - lower] = true;
             writeIdx = (writeIdx + 1) % n;
@@ -85,90 +98,107 @@ static IntegerChromosome buildOXChild(const IntegerChromosome& parentFrom,
     return IntegerChromosome(childGenes, lower, upper, true);
 }
 
-
-
 MultiPointCrossover::MultiPointCrossover(int numPoints, double crossoverRate)
-    : numPoints_(numPoints), crossoverRate_(crossoverRate) {
-    if (numPoints_ < 1) {
+    : numPoints_(numPoints), crossoverRate_(crossoverRate)
+{
+    if (numPoints_ < 1)
+    {
         throw invalid_argument("MultiPointCrossover: numPoints must be >= 1.");
     }
-    if (crossoverRate_ < 0.0 || crossoverRate_ > 1.0) {
+    if (crossoverRate_ < 0.0 || crossoverRate_ > 1.0)
+    {
         throw invalid_argument("MultiPointCrossover: crossoverRate must be in [0.0, 1.0].");
     }
 }
 
 pair<unique_ptr<Chromosome>, unique_ptr<Chromosome>>
-MultiPointCrossover::cross(const Chromosome& parent1, const Chromosome& parent2,
-                           mt19937& rng) const {
+MultiPointCrossover::cross(const Chromosome &parent1, const Chromosome &parent2,
+                           mt19937 &rng) const
+{
     uniform_real_distribution<double> dist01(0.0, 1.0);
-    if (crossoverRate_ <= 0.0 || dist01(rng) >= crossoverRate_) {
+    if (crossoverRate_ <= 0.0 || dist01(rng) >= crossoverRate_)
+    {
         return {parent1.clone(), parent2.clone()};
     }
 
-    if (const auto* b1 = dynamic_cast<const BinaryChromosome*>(&parent1)) {
-        const auto* b2 = dynamic_cast<const BinaryChromosome*>(&parent2);
-        if (!b2) {
+    if (const auto *b1 = dynamic_cast<const BinaryChromosome *>(&parent1))
+    {
+        const auto *b2 = dynamic_cast<const BinaryChromosome *>(&parent2);
+        if (!b2)
+        {
             throw invalid_argument("MultiPointCrossover: parent types do not match (parent1 is Binary).");
         }
-        if (b1->size() != b2->size()) {
+        if (b1->size() != b2->size())
+        {
             throw invalid_argument("MultiPointCrossover: parents have different lengths.");
         }
         auto c1 = b1->clone();
         auto c2 = b2->clone();
-        if (b1->size() > 1) {
+        if (b1->size() > 1)
+        {
             vector<int> cuts = pickCutPoints(numPoints_, b1->size() - 1, rng);
-            auto* typed1 = static_cast<BinaryChromosome*>(c1.get());
-            auto* typed2 = static_cast<BinaryChromosome*>(c2.get());
+            auto *typed1 = static_cast<BinaryChromosome *>(c1.get());
+            auto *typed2 = static_cast<BinaryChromosome *>(c2.get());
             swapAlternatingSegments(typed1->genes(), typed2->genes(), cuts);
         }
         return {move(c1), move(c2)};
     }
 
-    if (const auto* f1 = dynamic_cast<const FloatChromosome*>(&parent1)) {
-        const auto* f2 = dynamic_cast<const FloatChromosome*>(&parent2);
-        if (!f2) {
+    if (const auto *f1 = dynamic_cast<const FloatChromosome *>(&parent1))
+    {
+        const auto *f2 = dynamic_cast<const FloatChromosome *>(&parent2);
+        if (!f2)
+        {
             throw invalid_argument("MultiPointCrossover: parent types do not match (parent1 is Float).");
         }
-        if (f1->size() != f2->size()) {
+        if (f1->size() != f2->size())
+        {
             throw invalid_argument("MultiPointCrossover: parents have different lengths.");
         }
-        if (f1->lowerBound() != f2->lowerBound() || f1->upperBound() != f2->upperBound()) {
+        if (f1->lowerBound() != f2->lowerBound() || f1->upperBound() != f2->upperBound())
+        {
             throw invalid_argument("MultiPointCrossover: Float parents have different bounds.");
         }
         auto c1 = f1->clone();
         auto c2 = f2->clone();
-        if (f1->size() > 1) {
+        if (f1->size() > 1)
+        {
             vector<int> cuts = pickCutPoints(numPoints_, f1->size() - 1, rng);
-            auto* typed1 = static_cast<FloatChromosome*>(c1.get());
-            auto* typed2 = static_cast<FloatChromosome*>(c2.get());
+            auto *typed1 = static_cast<FloatChromosome *>(c1.get());
+            auto *typed2 = static_cast<FloatChromosome *>(c2.get());
             swapAlternatingSegments(typed1->genes(), typed2->genes(), cuts);
         }
         return {move(c1), move(c2)};
     }
 
-    if (const auto* i1 = dynamic_cast<const IntegerChromosome*>(&parent1)) {
-        const auto* i2 = dynamic_cast<const IntegerChromosome*>(&parent2);
-        if (!i2) {
+    if (const auto *i1 = dynamic_cast<const IntegerChromosome *>(&parent1))
+    {
+        const auto *i2 = dynamic_cast<const IntegerChromosome *>(&parent2);
+        if (!i2)
+        {
             throw invalid_argument("MultiPointCrossover: parent types do not match (parent1 is Integer).");
         }
-        if (i1->size() != i2->size()) {
+        if (i1->size() != i2->size())
+        {
             throw invalid_argument("MultiPointCrossover: parents have different lengths.");
         }
-        if (i1->isPermutation() || i2->isPermutation()) {
+        if (i1->isPermutation() || i2->isPermutation())
+        {
             throw invalid_argument(
                 "MultiPointCrossover: cannot be applied to permutation chromosomes because "
-                "segment swapping produces duplicates and missing genes. Use OrderCrossover instead."
-            );
+                "segment swapping produces duplicates and missing genes. Use OrderCrossover instead.");
         }
-        if (i1->lowerBound() != i2->lowerBound() || i1->upperBound() != i2->upperBound()) {
+        if (i1->lowerBound() != i2->lowerBound() || i1->upperBound() != i2->upperBound())
+        {
             throw invalid_argument("MultiPointCrossover: Integer parents have different bounds.");
         }
         auto c1 = i1->clone();
         auto c2 = i2->clone();
-        if (i1->size() > 1) {
+        if (i1->size() > 1)
+        {
             vector<int> cuts = pickCutPoints(numPoints_, i1->size() - 1, rng);
-            auto* typed1 = static_cast<IntegerChromosome*>(c1.get());
-            auto* typed2 = static_cast<IntegerChromosome*>(c2.get());
+            auto *typed1 = static_cast<IntegerChromosome *>(c1.get());
+            auto *typed2 = static_cast<IntegerChromosome *>(c2.get());
             swapAlternatingSegments(typed1->genes(), typed2->genes(), cuts);
         }
         return {move(c1), move(c2)};
@@ -177,44 +207,52 @@ MultiPointCrossover::cross(const Chromosome& parent1, const Chromosome& parent2,
     throw invalid_argument("MultiPointCrossover: unsupported chromosome type.");
 }
 
-
-
 OrderCrossover::OrderCrossover(double crossoverRate)
-    : crossoverRate_(crossoverRate) {
-    if (crossoverRate_ < 0.0 || crossoverRate_ > 1.0) {
+    : crossoverRate_(crossoverRate)
+{
+    if (crossoverRate_ < 0.0 || crossoverRate_ > 1.0)
+    {
         throw invalid_argument("OrderCrossover: crossoverRate must be in [0.0, 1.0].");
     }
 }
 
 pair<unique_ptr<Chromosome>, unique_ptr<Chromosome>>
-OrderCrossover::cross(const Chromosome& parent1, const Chromosome& parent2,
-                      mt19937& rng) const {
-    const auto* p1 = dynamic_cast<const IntegerChromosome*>(&parent1);
-    const auto* p2 = dynamic_cast<const IntegerChromosome*>(&parent2);
+OrderCrossover::cross(const Chromosome &parent1, const Chromosome &parent2,
+                      mt19937 &rng) const
+{
+    const auto *p1 = dynamic_cast<const IntegerChromosome *>(&parent1);
+    const auto *p2 = dynamic_cast<const IntegerChromosome *>(&parent2);
 
-    if (!p1 || !p2) {
+    if (!p1 || !p2)
+    {
         throw invalid_argument("OrderCrossover: both parents must be IntegerChromosome.");
     }
-    if (!p1->isPermutation() || !p2->isPermutation()) {
+    if (!p1->isPermutation() || !p2->isPermutation())
+    {
         throw invalid_argument("OrderCrossover: both parents must have isPermutation() == true.");
     }
-    if (p1->size() != p2->size()) {
+    if (p1->size() != p2->size())
+    {
         throw invalid_argument("OrderCrossover: parents have different lengths.");
     }
-    if (p1->lowerBound() != p2->lowerBound() || p1->upperBound() != p2->upperBound()) {
+    if (p1->lowerBound() != p2->lowerBound() || p1->upperBound() != p2->upperBound())
+    {
         throw invalid_argument("OrderCrossover: parents have different bounds.");
     }
-    if (!p1->isValid() || !p2->isValid()) {
+    if (!p1->isValid() || !p2->isValid())
+    {
         throw invalid_argument("OrderCrossover: parent permutation is invalid.");
     }
 
     uniform_real_distribution<double> dist01(0.0, 1.0);
-    if (crossoverRate_ <= 0.0 || dist01(rng) >= crossoverRate_) {
+    if (crossoverRate_ <= 0.0 || dist01(rng) >= crossoverRate_)
+    {
         return {p1->clone(), p2->clone()};
     }
 
     int n = p1->size();
-    if (n <= 1) {
+    if (n <= 1)
+    {
         return {p1->clone(), p2->clone()};
     }
 

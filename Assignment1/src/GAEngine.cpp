@@ -272,7 +272,6 @@ void GAEngine::evolve(Population& population, vector<double>& rawFitness,
                 c2 = p2.clone();
             }
 
-            if (mutation_) {
                 mutation_->mutateInPlace(*c1, rng);
                 if (needSecond) {
                     mutation_->mutateInPlace(*c2, rng);
