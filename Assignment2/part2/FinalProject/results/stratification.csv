@@ -1,0 +1,16 @@
+risk_category,total_patients,pct_patients,actual_positive,actual_negative,disease_rate_pct,system
+Very Low,41,29.93,2,39,4.88,baseline_5level
+Low,15,10.95,2,13,13.33,baseline_5level
+Medium,9,6.57,6,3,66.67,baseline_5level
+High,30,21.9,26,4,86.67,baseline_5level
+Very High,42,30.66,40,2,95.24,baseline_5level
+Very Low,50,36.5,3,47,6.0,config_a
+Low,6,4.38,1,5,16.67,config_a
+Medium,8,5.84,5,3,62.5,config_a
+High,16,11.68,12,4,75.0,config_a
+Very High,57,41.61,55,2,96.49,config_a
+Very Low,29,21.17,2,27,6.9,config_b
+Low,21,15.33,2,19,9.52,config_b
+Medium,10,7.3,2,8,20.0,config_b
+High,14,10.22,10,4,71.43,config_b
+Very High,63,45.99,60,3,95.24,config_b
