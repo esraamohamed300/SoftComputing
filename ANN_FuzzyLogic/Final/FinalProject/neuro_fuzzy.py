@@ -8,14 +8,14 @@ import skfuzzy as fuzz
 from neural_network import NeuralNetwork
 from preprocess import Preprocessor
 
-# Range (universe of discourse) of each fuzzy input
+# Range of each fuzzy input
 RANGES = {
     "probability": np.linspace(0, 1, 101),
     "oldpeak": np.linspace(-3, 7, 101),
     "heart_rate": np.linspace(0, 150, 151),
 }
 
-# Trapezoid fuzzy sets [a, b, c, d] for the two clinical inputs
+# Trapezoid fuzzy sets [a, b, c, d]
 INPUT_SETS = {
     "oldpeak": {"normal": [-3, -3, 0.5, 1.5],
                 "moderate": [0.5, 1.5, 1.5, 2.5],

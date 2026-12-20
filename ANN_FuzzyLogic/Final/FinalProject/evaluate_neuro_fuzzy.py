@@ -188,7 +188,7 @@ def main():
             "stratification_test": stratification,
         }, f, indent=2)
 
-    # 6. Console 
+    # 6. Console  
     print(f"Split sizes: train={len(train_df)}, val={len(val_df)}, test={len(test_df)} "
           f"(test positives = {int(y_test.sum())})")
     print("Binary rule: original NN = probability >= 0.5; 5-level systems = High or Very High\n")
